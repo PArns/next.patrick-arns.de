@@ -1,3 +1,4 @@
+import PageBaseConfiguration from "@/configuration";
 import GalleryCard from "@/components/gallery/gallery-card";
 import { WindowTitle } from "@/components/os/windowManager";
 import Translate from "@/components/translate";
@@ -20,14 +21,20 @@ export async function generateMetadata(props: {
     namespaces: ["gallery"],
   });
 
+  const config = PageBaseConfiguration();
+
   return {
     title: t("title"),
     description: t("subTitle"),
     alternates: getPageAlternates("pictures", params.lng),
     openGraph: {
       type: "website",
+      title: t("title"),
       description: t("subTitle"),
+      url: `${config.baseUrl}${params.lng}/pictures`,
+      siteName: config.title,
       locale: params.lng,
+      images: "/jumbotron/pictures.jpg",
     },
   };
 }

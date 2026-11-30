@@ -46,7 +46,9 @@ export async function generateMetadata(props: {
     alternates: alternates,
     openGraph: {
       type: "article",
+      title: gallery.name,
       description: gallery.description,
+      siteName: config.title,
       publishedTime: gallery.date.toISOString(),
       url: `${config.baseUrl}${params.lng}/pictures/gallery/${params.slug}`,
       locale: params.lng,

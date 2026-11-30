@@ -23,6 +23,8 @@ export default async function getMetadata(
     metadataBase: config.baseUrl,
     openGraph: {
       type: "website",
+      title: t("title"),
+      description: t("subTitle"),
       locale: params.lng,
       url: `${config.baseUrl}${params.lng}/${route}`,
       siteName: config.title,

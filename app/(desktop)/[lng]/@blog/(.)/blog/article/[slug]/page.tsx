@@ -74,12 +74,14 @@ export async function generateMetadata(props: {
 
   return {
     metadataBase: config.baseUrl,
-    title: `${post.title} - ${post.subTitle} `,
+    title: `${post.title} - ${post.subTitle}`,
     description: post.excerpt,
     alternates: alternates,
     openGraph: {
       type: "article",
+      title: `${post.title} - ${post.subTitle}`,
       description: post.excerpt,
+      siteName: config.title,
       publishedTime: post.publishedAt.toISOString(),
       url: `${config.baseUrl}${params.lng}/blog/article/${params.slug}`,
       locale: params.lng,
