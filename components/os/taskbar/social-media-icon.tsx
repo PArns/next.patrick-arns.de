@@ -42,7 +42,7 @@ export default function SocialMediaIcon({
     if (click) {
       click();
     } else if (href) {
-      window.open(href.toString(), "_blank");
+      window.open(href.toString(), "_blank", "noopener,noreferrer");
     }
   };
 

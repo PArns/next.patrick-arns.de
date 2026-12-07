@@ -27,16 +27,10 @@ interface alternativeLanguage {
 }
 
 export function LanguageAlternates({ alternates }: { alternates: any }) {
-  const languages = [];
-
-  for (const lang in alternates) {
-    const entry = {
-      locale: lang as string,
-      path: alternates[lang] as string,
-    };
-
-    languages.push(entry);
-  }
+  const languages = Object.entries(alternates).map(([locale, path]) => ({
+    locale,
+    path: path as string,
+  }));
 
   setAlternativeLanguages.emitOnAlternativeLanguagesAvailable(languages);
   return null;
@@ -63,17 +57,11 @@ export default function LanguageSwitcher() {
 
   setAlternativeLanguages.useOnAlternativeLanguagesAvailableListener(
     (alternatives) => {
-      const altEntries: Array<langEntry> = [];
-
-      alternatives.forEach((l) => {
-        const entry = {
-          locale: l.locale,
-          language: getLocaleName(l.locale),
-          path: l.path,
-        };
-
-        altEntries.push(entry);
-      });
+      const altEntries: Array<langEntry> = alternatives.map((l) => ({
+        locale: l.locale,
+        language: getLocaleName(l.locale),
+        path: l.path,
+      }));
 
       setTimeout(() => {
         if (altEntries.length !== 0) setSupportedLocales(altEntries);

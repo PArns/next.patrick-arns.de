@@ -3,9 +3,9 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 
 import Link from "next/link";
-import ContentfulImageAsset, { getImageSource } from "../image-asset";
+import ContentfulImageAsset, { getGalleryPhoto } from "../image-asset";
 
-import PhotoGallery, { GalleryPhoto } from "@/components/photo-gallery";
+import PhotoGallery from "@/components/photo-gallery";
 import DynamicReactPlayer from "@/components/dynamic/react-player";
 import BlogPostImage from "./blogPostImage";
 
@@ -38,20 +38,11 @@ function renderOptions(links: any) {
             return <BlogPostImage imageData={entry} />;
           }
           case "ImageGallery": {
-            let galleryImages: GalleryPhoto[] = [];
-
-            entry.imagesCollection.items.map((image: any) => {
-              galleryImages.push({
-                src: getImageSource(image, 400),
-                lightboxImageSrc: getImageSource(image, 1200),
-                alt: image.description,
-                title: image.title,
-                width: image.width,
-                height: image.height,
-              });
-            });
-
-            return <PhotoGallery photos={galleryImages} />;
+            return (
+              <PhotoGallery
+                photos={entry.imagesCollection.items.map(getGalleryPhoto)}
+              />
+            );
           }
           case "BlogPostVideo": {
             return (

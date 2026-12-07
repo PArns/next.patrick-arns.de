@@ -2,6 +2,7 @@ import Image from "next/image";
 import { CSSProperties } from "react";
 import ClientImage from "./client-image";
 import clsx from "clsx";
+import type { GalleryPhoto } from "@/components/photo-gallery";
 
 export interface ContentfulImageAssetProps {
   asset: any;
@@ -42,6 +43,17 @@ export function getImageSource(
   const fullSource = `${imageSource}?w=${width ?? ""}&h=${height ?? ""}&q=${quality ?? 80}&fit=${fit ?? ""}`;
 
   return fullSource;
+}
+
+export function getGalleryPhoto(image: any): GalleryPhoto {
+  return {
+    src: getImageSource(image, 400),
+    lightboxImageSrc: getImageSource(image, 1200),
+    alt: image.description,
+    title: image.title,
+    width: image.width,
+    height: image.height,
+  };
 }
 
 export function getImageAssetId(asset: any) {
