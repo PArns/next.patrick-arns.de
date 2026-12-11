@@ -3,10 +3,13 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 import BlogHeader from "@/components/blog/blog-header";
-import { getImageSource } from "@/components/contentful/image-asset";
+import {
+  getGalleryPhoto,
+  getImageSource,
+} from "@/components/contentful/image-asset";
 import { LanguageAlternates } from "@/components/os/language-switcher";
 import { WindowTitle } from "@/components/os/windowManager";
-import PhotoGallery, { GalleryPhoto } from "@/components/photo-gallery";
+import PhotoGallery from "@/components/photo-gallery";
 import Translate from "@/components/translate";
 import PageBaseConfiguration from "@/configuration";
 import { GetGalleryBySlug } from "@/data-provider/contentful/provider/gallery-provider";
@@ -23,7 +26,7 @@ export async function generateMetadata(props: {
 
   const alternates: AlternateURLs = {
     languages: {},
-    canonical: `/pictures/gallery/${params.slug}`,
+    canonical: `/${params.lng}/pictures/gallery/${params.slug}`,
   };
 
   if (gallery.alternativeSlugs && alternates.languages) {
@@ -46,7 +49,9 @@ export async function generateMetadata(props: {
     alternates: alternates,
     openGraph: {
       type: "article",
+      title: gallery.name,
       description: gallery.description,
+      siteName: config.title,
       publishedTime: gallery.date.toISOString(),
       url: `${config.baseUrl}${params.lng}/pictures/gallery/${params.slug}`,
       locale: params.lng,
@@ -75,18 +80,7 @@ export default async function GalleryOverlay(props: {
     }
   }
 
-  let galleryImages: GalleryPhoto[] = [];
-
-  gallery.images.map((image: any) => {
-    galleryImages.push({
-      src: getImageSource(image, 400),
-      lightboxImageSrc: getImageSource(image, 1200),
-      alt: image.description,
-      title: image.title,
-      width: image.width,
-      height: image.height,
-    });
-  });
+  const galleryImages = gallery.images.map(getGalleryPhoto);
 
   return (
     <div className="flex w-full flex-col p-2">

@@ -34,13 +34,18 @@ export async function generateMetadata(props: {
     baseRoute = `blog/tag/${params.tag}`;
   }
 
+  const config = PageBaseConfiguration();
+
   return {
     title: "Blog",
     description: t("subTitle"),
-    alternates: getPageAlternates(baseRoute),
+    alternates: getPageAlternates(baseRoute, params.lng),
     openGraph: {
       type: "website",
+      title: "Blog",
       description: t("subTitle"),
+      url: `${config.baseUrl}${params.lng}/${baseRoute}`,
+      siteName: config.title,
       locale: params.lng,
       images: "/jumbotron/blog.jpg",
     },

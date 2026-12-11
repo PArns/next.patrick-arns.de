@@ -30,7 +30,7 @@ export default function DesktopIcon({
     if (windowKey) {
       makeWindowActiveEvent.emitOnMakeWindowActiveEvent(windowKey);
     } else if (href) {
-      window.open(href.toString(), "_blank");
+      window.open(href.toString(), "_blank", "noopener,noreferrer");
     }
   };
 

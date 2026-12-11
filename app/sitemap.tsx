@@ -3,87 +3,88 @@ import PageBaseConfiguration from "@/configuration";
 import { GetAllBlogPostSlugs } from "@/data-provider/contentful/provider/blog-post-provider";
 import { GetAllGallerySlugs } from "@/data-provider/contentful/provider/gallery-provider";
 
-const createSitemapEntry = (
+type ChangeFrequency = NonNullable<
+  MetadataRoute.Sitemap[number]["changeFrequency"]
+>;
+
+// Every language version gets its own <url> entry carrying the full hreflang
+// set, so search engines see each localized page as a first-class URL.
+const createLocalizedEntries = (
   baseUrl: URL,
-  path: string,
+  defaultLocale: string,
+  paths: { [locale: string]: string },
   lastModified: Date,
-  changeFrequency:
-    "monthly" | "weekly" | "always" | "hourly" | "daily" | "yearly" | "never",
+  changeFrequency: ChangeFrequency,
   priority: number,
-  alternates: { [key: string]: string },
-) => ({
-  url: `${baseUrl}${path}`,
-  lastModified,
-  changeFrequency,
-  priority,
-  alternates: {
-    languages: alternates,
-  },
-});
+): MetadataRoute.Sitemap => {
+  const languages: { [locale: string]: string } = {};
+  for (const [locale, path] of Object.entries(paths)) {
+    languages[locale] = `${baseUrl}${path}`;
+  }
+  if (languages[defaultLocale]) {
+    languages["x-default"] = languages[defaultLocale];
+  }
 
-const createBlogPostEntries = (baseUrl: URL, blogPosts: any[]) =>
-  blogPosts.map((blogPost) =>
-    createSitemapEntry(
-      baseUrl,
-      `en/blog/article/${blogPost.slugEN}`,
-      blogPost.publishedAt,
-      "monthly",
-      1,
-      {
-        de: `${baseUrl}de/blog/article/${blogPost.slugDE}`,
-        en: `${baseUrl}en/blog/article/${blogPost.slugEN}`,
-      },
-    ),
-  );
-
-const createGalleryPostEntries = (baseUrl: URL, galleryPosts: any[]) =>
-  galleryPosts.map((galleryPost) =>
-    createSitemapEntry(
-      baseUrl,
-      `en/pictures/gallery/${galleryPost.slugEN}`,
-      galleryPost.publishedAt,
-      "monthly",
-      0.8,
-      {
-        de: `${baseUrl}de/pictures/gallery/${galleryPost.slugDE}`,
-        en: `${baseUrl}en/pictures/gallery/${galleryPost.slugEN}`,
-      },
-    ),
-  );
+  return Object.keys(paths).map((locale) => ({
+    url: languages[locale],
+    lastModified,
+    changeFrequency,
+    priority,
+    alternates: { languages },
+  }));
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const config = PageBaseConfiguration();
-  const baseUrl = config.baseUrl;
+  const { baseUrl, defaultLocale, supportedLocales } = config;
 
-  const blogPosts = await GetAllBlogPostSlugs();
-  const blogPostEntries = createBlogPostEntries(baseUrl, blogPosts);
+  const [blogPosts, galleryPosts] = await Promise.all([
+    GetAllBlogPostSlugs(),
+    GetAllGallerySlugs(),
+  ]);
 
-  const galleryPosts = await GetAllGallerySlugs();
-  const galleryPostEntries = createGalleryPostEntries(baseUrl, galleryPosts);
+  // Unprefixed routes only redirect, so the sitemap lists the localized URLs.
+  const pages = ["blog", "welcome", "me", "pictures", "coaster"].flatMap(
+    (route) =>
+      createLocalizedEntries(
+        baseUrl,
+        defaultLocale,
+        Object.fromEntries(
+          supportedLocales.map((locale) => [locale, `${locale}/${route}`]),
+        ),
+        new Date(),
+        "weekly",
+        route === "blog" ? 1 : 0.5,
+      ),
+  );
 
-  const pages = [
-    createSitemapEntry(baseUrl, "", new Date(), "weekly", 0.5, {}),
-    createSitemapEntry(baseUrl, "blog", new Date(), "weekly", 1, {
-      de: `${baseUrl}de/blog`,
-      en: `${baseUrl}en/blog`,
-    }),
-    createSitemapEntry(baseUrl, "welcome", new Date(), "weekly", 0.5, {
-      de: `${baseUrl}de/welcome`,
-      en: `${baseUrl}en/welcome`,
-    }),
-    createSitemapEntry(baseUrl, "me", new Date(), "weekly", 0.5, {
-      de: `${baseUrl}de/me`,
-      en: `${baseUrl}en/me`,
-    }),
-    createSitemapEntry(baseUrl, "pictures", new Date(), "weekly", 0.5, {
-      de: `${baseUrl}de/pictures`,
-      en: `${baseUrl}en/pictures`,
-    }),
-    createSitemapEntry(baseUrl, "coaster", new Date(), "weekly", 0.5, {
-      de: `${baseUrl}de/coaster`,
-      en: `${baseUrl}en/coaster`,
-    }),
-  ];
+  const blogPostEntries = blogPosts.flatMap((post) =>
+    createLocalizedEntries(
+      baseUrl,
+      defaultLocale,
+      {
+        de: `de/blog/article/${post.slugDE}`,
+        en: `en/blog/article/${post.slugEN}`,
+      },
+      post.publishedAt,
+      "monthly",
+      1,
+    ),
+  );
 
-  return pages.concat(blogPostEntries, galleryPostEntries);
+  const galleryEntries = galleryPosts.flatMap((gallery) =>
+    createLocalizedEntries(
+      baseUrl,
+      defaultLocale,
+      {
+        de: `de/pictures/gallery/${gallery.slugDE}`,
+        en: `en/pictures/gallery/${gallery.slugEN}`,
+      },
+      gallery.publishedAt,
+      "monthly",
+      0.8,
+    ),
+  );
+
+  return [...pages, ...blogPostEntries, ...galleryEntries];
 }

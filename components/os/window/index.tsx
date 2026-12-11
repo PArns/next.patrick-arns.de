@@ -125,7 +125,9 @@ export default function DesktopWindow({
     return () => {
       events.windowDestroyedEvent.emitOnWindowDestroyed(currentWindowDetails());
     };
-  }, []); // Please ignore here: Warning: React Hook useEffect has a missing dependency: 'currentWindowDetails'.
+    // Register once on mount and unregister on unmount, not on every state change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     events.windowTitleChanged.emitOnWindowTitleChanged(currentWindowDetails());
@@ -139,14 +141,14 @@ export default function DesktopWindow({
     events.windowOpenedEvent.emitOnWindowOpened(currentWindowDetails());
   }, [visibleState, currentWindowDetails]);
 
-  // Scroll to top on route change - in cleanup to avoid flicker
+  // Scroll to top on route change - in cleanup to avoid flicker.
+  // visibleState is a dependency because the container only exists while the window is open.
   useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
     return () => {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTo(0, 0);
-      }
+      scrollContainer?.scrollTo(0, 0);
     };
-  }, [routeState]);
+  }, [routeState, visibleState]);
 
   // Handle scroll events to temporarily disable blur during scrolling
   useEffect(() => {
@@ -283,6 +285,8 @@ export default function DesktopWindow({
         setInitDoneState(true);
       }
     });
+    // calculateMaxHeight is recreated on every render; listing it would rerun the sizing each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleState, center, width, height, maxWidth]);
 
   const activateWindow = () => {
