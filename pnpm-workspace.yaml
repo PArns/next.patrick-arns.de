@@ -1,5 +1,5 @@
 overrides:
-  "@types/react": "19.3.3"
+  "@types/react": "19.3.4"
   "@types/react-dom": "19.3.0"
   # Security overrides for vulnerable transitive dependencies (see pnpm audit)
   "form-data@>=4.0.0 <4.0.6": ">=4.0.6"
