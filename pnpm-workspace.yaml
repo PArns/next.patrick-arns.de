@@ -20,9 +20,6 @@ overrides:
 allowBuilds:
   sharp: true
   unrs-resolver: true
-minimumReleaseAgeExclude:
-  - react-intl@10.1.8
-  - '@types/node@26.5.0'
 onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - sharp

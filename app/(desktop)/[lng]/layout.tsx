@@ -7,6 +7,8 @@ import PageBaseConfiguration, {
   SlotProps,
 } from "@/configuration";
 import RootLayout from "@/components/layout/root-layout";
+import { isValidLocale } from "@/helper/localization";
+import { notFound } from "next/navigation";
 
 export { generateMetadata } from "@/components/layout/root-layout";
 
@@ -14,6 +16,9 @@ export default async function AppLayout(
   props: SlotProps & { params: Promise<{ lng: string }> },
 ) {
   const params = await props.params;
+  // Without this, any first path segment renders a full page under its own
+  // canonical URL, e.g. /xx/welcome.
+  if (!isValidLocale(params.lng)) notFound();
 
   const config = PageBaseConfiguration();
   const backgroundImages = await GetBackgroundImages();
