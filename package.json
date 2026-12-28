@@ -32,7 +32,7 @@
     "react-device-detect": "^2.2.3",
     "react-dom": "19.3.1",
     "react-event-hook": "^3.1.2",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.5",
     "react-intl": "^12.2.4",
     "react-photo-album": "^3.6.2",
     "react-player": "^3.4.0",
